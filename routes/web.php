@@ -168,11 +168,20 @@ Route::get('bao-cao-tien-do-hoc-tap', [\App\Http\Controllers\FrontendLearningRep
 Route::get('bao-cao-tien-do-hoc-tap/xuat-excel', [\App\Http\Controllers\FrontendLearningReportController::class, 'exportExcel'])->name('frontend.admin.reports.learning.export');
 
 // Frontend Authentication Routes
+Route::get('sso/callback', [\App\Http\Controllers\SsoClientController::class, 'callback'])->name('sso.callback');
 Route::controller(AuthController::class)->group(function () {
-    Route::get('login', 'showLoginForm')->name('frontend.login');
+    Route::get('login', function (\Illuminate\Http\Request $request) {
+        if (auth()->check()) {
+            return redirect('/');
+        }
+        if ($request->boolean('local')) {
+            return app(AuthController::class)->showLoginForm();
+        }
+        return app(\App\Http\Controllers\SsoClientController::class)->redirectToPortal();
+    })->name('frontend.login');
     Route::post('login', 'login')->name('frontend.login.post');
-    Route::get('sign-in.html', 'showLoginForm');
-    Route::get('dang-nhap', 'showLoginForm');
+    Route::get('sign-in.html', fn() => redirect()->route('frontend.login'));
+    Route::get('dang-nhap', fn() => redirect()->route('frontend.login'));
 
     Route::get('register', 'showRegisterForm')->name('frontend.register');
     Route::post('register', 'register')->name('frontend.register.post');

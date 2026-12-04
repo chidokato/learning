@@ -123,8 +123,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('frontend.home')
-            ->with('success', 'Bạn đã đăng xuất khỏi hệ thống thành công.');
+        return app(SsoClientController::class)->redirectToPortalLogout();
     }
 
     /**
